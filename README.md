@@ -126,7 +126,7 @@ pnpm flagguard check           # human-readable, exit 1 if any value is invalid
 pnpm flagguard check --json    # {"checked":7,"failed":[]}, small output for CI logs and AI agents
 ```
 
-As a GitHub Action (the runner must be able to reach your Flagsmith API):
+As a GitHub Action, [on the Marketplace](https://github.com/marketplace/actions/flagguard-flagsmith-config-check) (the runner must be able to reach your Flagsmith API):
 
 ```yaml
 - uses: mrstrange1708/flagguard@v1
