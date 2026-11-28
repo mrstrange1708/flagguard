@@ -2,6 +2,8 @@
 
 **Schema validation and automatic rollback for Flagsmith remote config.**
 
+🌐 **[flagguard.vercel.app](https://flagguard.vercel.app)**: try the rule engine in your browser (break the checkout, then switch FlagGuard off)
+
 Every time someone changes a flag value in Flagsmith (from the dashboard, the API, the CLI, Terraform or an
 AI agent through the MCP server), FlagGuard checks it against a JSON Schema in your repo. If the value is
 invalid, FlagGuard puts the last valid value back within seconds and tells your team in Slack or Discord.
@@ -207,6 +209,7 @@ pnpm test         # vitest: rollback, segment overrides, stale webhooks, signatu
 
 ```
 apps/web/                  Next.js 16: dashboard (app/page.tsx), webhook (app/api/webhook), demo shop (app/demo)
+apps/site/                 Website + browser playground (Aceternity UI), deployed on Vercel
 packages/flagguard/src/    rules.ts · guard.ts · flagsmith.ts · scan.ts · alerts.ts · events.ts · cli.ts
 skills/                    flagsmith-safe-config Agent Skill
 scripts/seed.mjs           seeds a fresh Flagsmith for the demo

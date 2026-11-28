@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { Ajv, type ValidateFunction } from 'ajv'
 
 export type FlagValue = string | number | boolean | null
@@ -7,11 +6,6 @@ export type Rules = {
   features: string[]
   schema(feature: string): object | undefined
   check(feature: string, value: FlagValue): Verdict | null // null = feature has no rule
-}
-
-/** Rules file: `{ "<feature name>": <JSON Schema>, ... }`. */
-export function loadRules(path = process.env.FLAGGUARD_RULES ?? 'flagguard.rules.json'): Rules {
-  return compileRules(JSON.parse(readFileSync(path, 'utf8')))
 }
 
 export function compileRules(schemas: Record<string, object>): Rules {

@@ -2,7 +2,7 @@
 // flagguard check [--json]   Validate every live guarded value; exit 1 if any breaks its rule.
 import { parseArgs } from 'node:util'
 import { flagsmithClient } from './flagsmith.ts'
-import { loadRules } from './rules.ts'
+import { loadRules } from './load-rules.ts'
 import { scan } from './scan.ts'
 
 const { positionals, values } = parseArgs({
