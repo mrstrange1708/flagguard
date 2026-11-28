@@ -14,7 +14,7 @@ const { positionals, values } = parseArgs({
   },
 })
 
-if (positionals[0] !== 'check' || !values.project) {
+if (positionals[0] !== 'check' || !/^\d+$/.test(values.project ?? '')) {
   console.error('usage: flagguard check [--json] [--rules flagguard.rules.json] [--project <id>]')
   console.error('env:   FLAGSMITH_API_URL, FLAGSMITH_ADMIN_KEY, FLAGSMITH_PROJECT_ID')
   process.exit(2)

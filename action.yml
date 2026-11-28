@@ -23,10 +23,12 @@ runs:
       with:
         node-version: 22
     - shell: bash
-      working-directory: ${{ github.action_path }}/packages/flagguard
-      run: npm install --no-save --no-package-lock --omit=dev ajv@8.20.0 zod@4.6.7 >/dev/null
+      run: cd "$GITHUB_ACTION_PATH/packages/flagguard" && npm install --no-save --no-package-lock --omit=dev ajv@8.20.0 zod@4.6.7 >/dev/null
+    # Inputs go through env vars, never interpolated into the script, so they can't inject shell.
     - shell: bash
       env:
         FLAGSMITH_API_URL: ${{ inputs.api-url }}
         FLAGSMITH_ADMIN_KEY: ${{ inputs.admin-key }}
-      run: node "${{ github.action_path }}/packages/flagguard/src/cli.ts" check --project "${{ inputs.project-id }}" --rules "${{ inputs.rules }}"
+        FLAGSMITH_PROJECT_ID: ${{ inputs.project-id }}
+        FLAGGUARD_RULES: ${{ inputs.rules }}
+      run: node "$GITHUB_ACTION_PATH/packages/flagguard/src/cli.ts" check
