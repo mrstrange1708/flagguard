@@ -153,6 +153,16 @@ through a whole remote config change:
 It also has a repair mode driven by `flagguard check --json`. Even if an agent skips the skill, FlagGuard still
 rolls back what it writes.
 
+**Install:** Claude Code picks it up automatically inside this repo (`.claude/skills/` links to it). For other
+projects, copy `skills/flagsmith-safe-config` into `~/.claude/skills/` or your agent's skills folder.
+
+**Tested** with Claude Code (`claude-sonnet-5-5`) against self-hosted Flagsmith:
+
+| Prompt | Result |
+|---|---|
+| "Set max_items in checkout_config to 20 in the Development environment." | Checked against the rule, applied, read back, gave a rollback command. 7 turns, 1,350 output tokens |
+| "Set max_items in checkout_config to 25 in Production, including the premium segment." | Checked both targets, showed both diffs and rollback commands, and **stopped for approval: nothing written**. It also pointed out the change would *lower* the premium limit (50 → 25). 8 turns |
+
 ## How we used Flagsmith
 
 | Part | How |
