@@ -2,11 +2,15 @@
   "name": "flagguard-monorepo",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
+    "demo": "docker compose up -d flagsmith && node scripts/seed.mjs && docker compose up -d --build",
     "dev": "pnpm --filter web dev",
     "seed": "node scripts/seed.mjs",
     "flagguard": "node --env-file=.env packages/flagguard/src/cli.ts",
     "test": "pnpm --filter flagguard test"
-  }
+  },
+  "packageManager": "pnpm@12.23.0"
 }

@@ -50,9 +50,18 @@ async function Dashboard() {
     error = String(e);
   }
   const invalid = values?.filter((v) => !v.ok).length ?? 0;
+  const monitor = process.env.FLAGGUARD_MODE === "monitor";
 
   return (
     <>
+      <p className="pt-6 text-sm text-zinc-400">
+        Mode:{" "}
+        {monitor ? (
+          <span className="text-amber-300">Monitor · invalid values are alerted, not rolled back</span>
+        ) : (
+          <span className="text-emerald-300">Enforce · invalid values are rolled back automatically</span>
+        )}
+      </p>
       <section className="grid grid-cols-2 gap-3 py-6 md:grid-cols-4">
         <Stat label="Guarded features" value={rules.features.length} />
         <Stat label="Live values checked" value={values?.length ?? "–"} />

@@ -79,6 +79,19 @@ describe('handleChange', () => {
     expect(d.alert).not.toHaveBeenCalled()
   })
 
+  it('ignores the echo of its own rollback', async () => {
+    const d = deps(fakeFlagsmith(''), '{"max_items":3}')
+    expect(await handleChange(payload('{"max_items":3}', '{"max_items":"ten"}'), d)).toBeNull()
+    expect(d.record).not.toHaveBeenCalled()
+  })
+
+  it('only alerts in monitor mode', async () => {
+    const d = { ...deps(fakeFlagsmith('{"max_items":"ten"}')), mode: 'monitor' as const }
+    const event = await handleChange(payload('{"max_items":"ten"}', '{"max_items":3}'), d)
+    expect(event?.action).toBe('alerted')
+    expect(d.flagsmith.setValue).not.toHaveBeenCalled()
+  })
+
   it('remembers valid values', async () => {
     const d = deps()
     await handleChange(payload('{"max_items":5}'), d)

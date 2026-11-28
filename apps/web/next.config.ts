@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   transpilePackages: ["flagguard"],
   output: "standalone",
+  outputFileTracingRoot: root,
   turbopack: {
     rules: {
       "*.css": {

@@ -39,11 +39,12 @@ x-flagsmith-env: &flagsmith-env
   EXPERIMENTATION_ENABLED: 'true'
 
   # Flagsmith blocks webhooks to private addresses (SSRF guard). Allow only FlagGuard:
-  # `flagguard` inside compose, `host.docker.internal` while running `pnpm dev` on the host.
-  SSRF_ALLOWED_HOSTS: flagguard,host.docker.internal
+  # `flagguard.internal` inside compose, `host.docker.internal` while running `pnpm dev` on the host.
+  SSRF_ALLOWED_HOSTS: flagguard.internal,host.docker.internal
 
 volumes:
   pgdata:
+  flagguard-data:
 
 services:
   postgres:
@@ -99,3 +100,26 @@ services:
         condition: service_completed_successfully
     command: run-task-processor
 
+
+  # FlagGuard: dashboard on :3000, Flagsmith's webhook calls http://flagguard.internal:3000/api/webhook
+  # (Flagsmith's URL validator wants a dotted hostname, hence the alias).
+  # Keys come from .env (written by scripts/seed.mjs, or by you for an existing Flagsmith).
+  flagguard:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      FLAGSMITH_API_URL: http://flagsmith:8000/api/v1
+      FLAGSMITH_PUBLIC_API_URL: http://localhost:8000/api/v1 # what the demo shop's browser calls
+    volumes:
+      - ./flagguard.rules.json:/app/flagguard.rules.json:ro
+      - flagguard-data:/data
+    networks:
+      default:
+        aliases: [flagguard.internal]
+    ports:
+      - 127.0.0.1:3000:3000
+    depends_on:
+      - flagsmith

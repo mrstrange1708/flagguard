@@ -38,12 +38,21 @@ type Deps = {
   alert?: typeof sendAlerts
   record?: typeof recordEvent
   memory?: { get: typeof lastGood; set: typeof rememberGood }
+  /** "monitor" only alerts; use it to try FlagGuard on a live project before letting it roll back. */
+  mode?: 'enforce' | 'monitor'
 }
 
 /** Validates one flag change; rolls back to the last valid value if the new one breaks its rule. */
 export async function handleChange(
   { data }: WebhookPayload,
-  { rules, flagsmith, alert = sendAlerts, record = recordEvent, memory = { get: lastGood, set: rememberGood } }: Deps,
+  {
+    rules,
+    flagsmith,
+    alert = sendAlerts,
+    record = recordEvent,
+    memory = { get: lastGood, set: rememberGood },
+    mode = process.env.FLAGGUARD_MODE === 'monitor' ? 'monitor' : 'enforce',
+  }: Deps,
 ): Promise<GuardEvent | null> {
   const next = data.new_state
   if (!next) return null
@@ -70,10 +79,13 @@ export async function handleChange(
     action: 'allowed',
   }
 
-  if (verdict.ok) memory.set([[key, next.feature_state_value]])
-  else {
+  if (verdict.ok) {
+    // Already the known-good value: this is the echo of our own rollback (or a no-op save).
+    if (memory.get(key) === next.feature_state_value) return null
+    memory.set([[key, next.feature_state_value]])
+  } else {
     // Only roll back to a value that itself passes the rule, so we never swap one bad value for another.
-    const canRevert = previous !== undefined && rules.check(next.feature.name, previous)?.ok
+    const canRevert = mode === 'enforce' && previous !== undefined && rules.check(next.feature.name, previous)?.ok
     // ponytail: identity overrides are alerted, not reverted; add the identities endpoint if teams need it.
     const outcome = canRevert && !next.identity ? await revert(flagsmith, next, previous) : 'alerted'
     if (outcome === 'stale') return null // a late or replayed webhook: the live value has already moved on
