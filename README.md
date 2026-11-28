@@ -2,7 +2,7 @@
 
 **Schema validation and automatic rollback for Flagsmith remote config.**
 
-🎬 **[Demo video (2:40)](https://drive.google.com/file/d/18bxMQ04IvGlsT_6KDOUFUONMW5-T995m/view?usp=sharing)**: a typo takes a shop down on sale night, then the same night with FlagGuard running
+🎬 **[Demo video (2:40)](https://youtu.be/hRBJTalJWuE)**: a typo takes a shop down on sale night, then the same night with FlagGuard running
 
 🌐 **[flagguard.vercel.app](https://flagguard.vercel.app)**: try the rule engine in your browser (break the checkout, then switch FlagGuard off)
 
