@@ -75,14 +75,20 @@ export async function handleChange(
     // Only roll back to a value that itself passes the rule, so we never swap one bad value for another.
     const canRevert = previous !== undefined && rules.check(next.feature.name, previous)?.ok
     // ponytail: identity overrides are alerted, not reverted; add the identities endpoint if teams need it.
-    event.action = canRevert && !next.identity && (await revert(flagsmith, next, previous)) ? 'reverted' : 'alerted'
+    const outcome = canRevert && !next.identity ? await revert(flagsmith, next, previous) : 'alerted'
+    if (outcome === 'stale') return null // a late or replayed webhook: the live value has already moved on
+    event.action = outcome
     await alert(event)
   }
   record(event)
   return event
 }
 
-async function revert(flagsmith: Flagsmith, next: z.infer<typeof state>, previous: GuardEvent['previous']) {
+async function revert(
+  flagsmith: Flagsmith,
+  next: z.infer<typeof state>,
+  previous: GuardEvent['previous'],
+): Promise<'reverted' | 'alerted' | 'stale'> {
   const [states, segments] = await Promise.all([
     flagsmith.featureStates(next.environment.id, next.feature.id),
     next.feature_segment ? flagsmith.featureSegments(next.environment.id, next.feature.id) : null,
@@ -91,7 +97,9 @@ async function revert(flagsmith: Flagsmith, next: z.infer<typeof state>, previou
     ? segments?.find((fs) => fs.segment === next.feature_segment?.segment.id)?.id
     : null
   const target = states.find((s) => s.feature_segment === (featureSegment ?? null))
-  if (!target || featureSegment === undefined) return false
+  if (!target || featureSegment === undefined) return 'alerted'
+  // Never overwrite a newer edit: only roll back if the rejected value is still the live one.
+  if (target.value !== next.feature_state_value) return 'stale'
   await flagsmith.setValue(target, previous ?? null)
-  return true
+  return 'reverted'
 }
