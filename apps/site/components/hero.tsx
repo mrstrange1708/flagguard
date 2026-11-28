@@ -43,6 +43,9 @@ export function Hero() {
           <a href="#playground" className="h-12 rounded-xl border border-white/10 px-6 text-sm leading-[3rem] text-neutral-300 hover:bg-white/5">
             Try it in your browser
           </a>
+          <a href="https://youtu.be/hRBJTalJWuE" className="h-12 rounded-xl border border-white/10 px-6 text-sm leading-[3rem] text-neutral-300 hover:bg-white/5">
+            ▶ Watch the demo (2:40)
+          </a>
         </div>
         <pre className="mx-auto mt-12 w-fit rounded-xl border border-white/10 bg-black/60 px-5 py-3 text-left font-mono text-sm text-neutral-400">
           <span className="text-neutral-600">$</span> git clone {REPO.replace("https://", "")}{"\n"}
