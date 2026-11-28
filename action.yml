@@ -1,5 +1,5 @@
-name: FlagGuard check
-description: Fail the build if any live Flagsmith value breaks its JSON Schema rule in flagguard.rules.json.
+name: FlagGuard - Flagsmith config check
+description: Fail the build when a live Flagsmith remote config value breaks its JSON Schema rule.
 branding:
   icon: shield
   color: green

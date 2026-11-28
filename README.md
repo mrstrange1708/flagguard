@@ -129,7 +129,7 @@ pnpm flagguard check --json    # {"checked":7,"failed":[]}, small output for CI 
 As a GitHub Action (the runner must be able to reach your Flagsmith API):
 
 ```yaml
-- uses: mrstrange1708/flagguard@main
+- uses: mrstrange1708/flagguard@v1
   with:
     api-url: https://flagsmith.example.com/api/v1
     admin-key: ${{ secrets.FLAGSMITH_ADMIN_KEY }}
