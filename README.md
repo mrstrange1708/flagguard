@@ -2,6 +2,8 @@
 
 **Schema validation and automatic rollback for Flagsmith remote config.**
 
+🎬 **[Demo video (2:40)](https://drive.google.com/file/d/18bxMQ04IvGlsT_6KDOUFUONMW5-T995m/view?usp=sharing)**: a typo takes a shop down on sale night, then the same night with FlagGuard running
+
 🌐 **[flagguard.vercel.app](https://flagguard.vercel.app)**: try the rule engine in your browser (break the checkout, then switch FlagGuard off)
 
 Every time someone changes a flag value in Flagsmith (from the dashboard, the API, the CLI, Terraform or an
@@ -168,7 +170,7 @@ Inside this repo, Claude Code picks it up automatically (`.claude/skills/` links
 | Prompt | Result |
 |---|---|
 | "Set max_items in checkout_config to 20 in the Development environment." | Checked against the rule, applied, read back, gave a rollback command. 7 turns, 1,350 output tokens |
-| "Set max_items in checkout_config to 25 in Production, including the premium segment." | Checked both targets, showed both diffs and rollback commands, and **stopped for approval: nothing written**. It also pointed out the change would *lower* the premium limit (50 → 25). 8 turns |
+| "Set max_items in checkout_config to 25 in Production, including the premium segment." | Checked both targets, showed both diffs and rollback commands, and **stopped for approval: nothing written**. It also pointed out the change would *lower* the premium limit (50 → 25). **Demo run (in the video): 6 turns, 1,303 output tokens** |
 
 ## How we used Flagsmith
 
