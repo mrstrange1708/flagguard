@@ -1,0 +1,17 @@
+{
+  "$comment": "FlagGuard rules: one JSON Schema per Flagsmith feature. Values that break a rule are rolled back.",
+  "checkout_config": {
+    "type": "object",
+    "required": ["currency", "max_items"],
+    "properties": {
+      "currency": { "enum": ["INR", "USD", "EUR"] },
+      "max_items": { "type": "integer", "minimum": 1, "maximum": 100 },
+      "free_shipping_over": { "type": "number", "minimum": 0 }
+    },
+    "additionalProperties": false
+  },
+  "promo_code": {
+    "type": "string",
+    "pattern": "^[A-Z0-9]{4,12}$"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "flagguard-monorepo",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "seed": "node scripts/seed.mjs",
+    "flagguard": "node --env-file=.env packages/flagguard/src/cli.ts",
+    "test": "pnpm --filter flagguard test"
+  }
+}
