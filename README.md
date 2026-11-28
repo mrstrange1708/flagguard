@@ -155,8 +155,13 @@ through a whole remote config change:
 It also has a repair mode driven by `flagguard check --json`. Even if an agent skips the skill, FlagGuard still
 rolls back what it writes.
 
-**Install:** Claude Code picks it up automatically inside this repo (`.claude/skills/` links to it). For other
-projects, copy `skills/flagsmith-safe-config` into `~/.claude/skills/` or your agent's skills folder.
+**Install** into any project, for Claude Code, Cursor, Codex and other agents:
+
+```bash
+npx skills add mrstrange1708/flagguard --skill flagsmith-safe-config
+```
+
+Inside this repo, Claude Code picks it up automatically (`.claude/skills/` links to it).
 
 **Tested** with Claude Code (`claude-sonnet-5-5`) against self-hosted Flagsmith:
 
