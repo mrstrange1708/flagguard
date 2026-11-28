@@ -1,0 +1,32 @@
+name: FlagGuard check
+description: Fail the build if any live Flagsmith value breaks its JSON Schema rule in flagguard.rules.json.
+branding:
+  icon: shield
+  color: green
+inputs:
+  api-url:
+    description: Flagsmith Admin API URL, e.g. https://flagsmith.example.com/api/v1 (must be reachable from the runner)
+    required: true
+  admin-key:
+    description: Flagsmith organisation API key (store it as a secret)
+    required: true
+  project-id:
+    description: Flagsmith project id
+    required: true
+  rules:
+    description: Path to the rules file
+    default: flagguard.rules.json
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - shell: bash
+      working-directory: ${{ github.action_path }}/packages/flagguard
+      run: npm install --no-save --no-package-lock --omit=dev ajv@8.20.0 zod@4.6.7 >/dev/null
+    - shell: bash
+      env:
+        FLAGSMITH_API_URL: ${{ inputs.api-url }}
+        FLAGSMITH_ADMIN_KEY: ${{ inputs.admin-key }}
+      run: node "${{ github.action_path }}/packages/flagguard/src/cli.ts" check --project "${{ inputs.project-id }}" --rules "${{ inputs.rules }}"
