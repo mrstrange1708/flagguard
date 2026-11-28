@@ -1,7 +1,10 @@
 // A sample storefront checkout that trusts its remote config, like most real apps do.
 // It reads `checkout_config`, `promo_code` and `new_checkout` from Flagsmith with the JS SDK.
 // Add ?plan=premium to be served the "premium" segment override.
-export function GET() {
+import { connection } from "next/server";
+
+export async function GET() {
+  await connection(); // read env at request time, not at build time (Cache Components prerenders otherwise)
   const config = {
     api: (process.env.FLAGSMITH_PUBLIC_API_URL ?? process.env.FLAGSMITH_API_URL ?? "http://localhost:8000/api/v1") + "/",
     environmentID: process.env.DEMO_ENVIRONMENT_KEY ?? "",

@@ -9,12 +9,16 @@ feature=$1 value=$2 current=${3-}
 rules=${FLAGGUARD_RULES:-flagguard.rules.json}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# Parse with JSON.parse, the parser apps use, on the exact text that will be written.
+is_json() { printf '%s' "$1" | node -e 'JSON.parse(require("fs").readFileSync(0, "utf8"))' 2>/dev/null; }
 
 if [[ -f $rules ]] && jq -e --arg f "$feature" 'has($f)' "$rules" >/dev/null; then
   jq --arg f "$feature" '.[$f]' "$rules" >"$tmp/schema.json"
   if [[ $(jq -r '.type // ""' "$tmp/schema.json") == string ]]; then
     printf '%s' "$value" | jq -Rs . >"$tmp/value.json"
-  elif ! printf '%s' "$value" | jq -e . >"$tmp/value.json" 2>/dev/null; then
+  elif is_json "$value"; then
+    printf '%s' "$value" >"$tmp/value.json"
+  else
     echo "REJECT: not valid JSON"
     exit 1
   fi
@@ -24,9 +28,9 @@ if [[ -f $rules ]] && jq -e --arg f "$feature" 'has($f)' "$rules" >/dev/null; th
     echo "REJECT: $(printf '%s' "$out" | grep -v ' invalid$' | tr '\n' ' ')"
     exit 1
   fi
-elif [[ -n $current ]] && printf '%s' "$current" | jq -e 'type == "object" or type == "array"' >/dev/null 2>&1; then
+elif [[ -n $current ]] && is_json "$current" && printf '%s' "$current" | jq -e 'type == "object" or type == "array"' >/dev/null 2>&1; then
   shape='[paths(scalars) as $p | [$p, (getpath($p) | type)]]'
-  printf '%s' "$value" | jq -e . >/dev/null 2>&1 || { echo "REJECT: not valid JSON"; exit 1; }
+  is_json "$value" || { echo "REJECT: not valid JSON"; exit 1; }
   if [[ $(printf '%s' "$value" | jq -c "$shape") == "$(printf '%s' "$current" | jq -c "$shape")" ]]; then
     echo "OK: no rule; same keys and types as the current value"
   else
